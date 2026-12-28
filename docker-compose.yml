@@ -1,0 +1,34 @@
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodata:/data/db
+
+  backend:
+    build: ./backend
+    environment:
+      PORT: 5001
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/collab_quest
+      JWT_ACCESS_SECRET: replace-with-strong-access-secret
+      JWT_REFRESH_SECRET: replace-with-strong-refresh-secret
+      CLIENT_ORIGIN: http://localhost:3001
+    ports:
+      - "5001:5001"
+    depends_on:
+      - mongo
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:5001
+    ports:
+      - "3001:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongodata:
