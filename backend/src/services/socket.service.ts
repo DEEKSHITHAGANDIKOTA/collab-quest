@@ -42,9 +42,10 @@ export async function createAndEmitNotification(params: {
 }
 
 export function initSocket(server: http.Server): SocketIOServer {
+  const origins = env.CLIENT_ORIGIN.split(',').map((s) => s.trim());
   io = new SocketIOServer(server, {
     cors: {
-      origin: env.CLIENT_ORIGIN.split(',').map((s) => s.trim()),
+      origin: origins.includes('*') ? true : origins,
       credentials: true,
     },
   });

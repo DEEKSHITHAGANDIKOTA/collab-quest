@@ -1,6 +1,6 @@
 import http from 'http';
 import { app } from './app';
-import { connectDB, getDbMode } from './config/db';
+import { connectDB } from './config/db';
 import { env } from './config/env';
 import { seedIfEmpty } from './db/seed';
 import { startReminderWorker } from './services/reminder.worker';
@@ -8,9 +8,7 @@ import { initSocket } from './services/socket.service';
 
 async function bootstrap() {
   await connectDB();
-  if (getDbMode() === 'memory-server') {
-    await seedIfEmpty();
-  }
+  await seedIfEmpty();
 
   const server = http.createServer(app);
   initSocket(server);
